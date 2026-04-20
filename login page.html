@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+
+    <!-- Bootstrap CDN -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: url('clg.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            
+        }
+
+        /* Overlay to add opacity effect */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); /* Adjust opacity here */
+            z-index: -1;
+        }
+
+        .navbar {
+            background-color: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            opacity: 0.7;
+        }
+
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 90vh;
+            gap: 50px; /* Increased spacing between login boxes */
+        }
+
+        .login-box {
+            width: 30%;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            color: white;
+            background: rgba(255, 255, 255, 0.2); /* Semi-transparent box */
+            backdrop-filter: blur(10px); /* Adds blur effect */
+        }
+
+        .student-login {
+            background: linear-gradient(to right, #4b6cb7, #182848);
+        }
+
+        .faculty-login {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: white;
+            color: black;
+        }
+
+        .login-box button:hover {
+            opacity: 0.9;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-container input {
+            padding-right: 40px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: black;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .login-box {
+                width: 80%;
+            }
+        }
+        .navbar-title {
+            font-weight: bold;
+            font-size: 22px;
+            color: rgb(255, 255, 255);
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            margin-right: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: rgb(34, 33, 33);
+            border-radius: 5px;
+            background-color: rgb(238, 231, 231); 
+            padding: 5px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .nav-links a:hover {
+            color: rgb(10, 10, 10);
+            border-radius: 5px;
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="navbar-title">DVG Attendance System</div>
+        <div class="nav-links">
+            <a class="nav_block" onclick="about()"><strong font size="10px">About</strong></a>
+        </div>
+    </div>
+
+    <div class="login-container">
+        <!-- Student Login -->
+        <div class="login-box student-login">
+            <h2>Student Login</h2>
+            <input type="text" id="student-id" placeholder="Enter ID">
+            <div class="password-container">
+                <input type="password" id="student-password" placeholder="Enter Password">
+                <span class="toggle-password" onclick="togglePassword('student-password')"></span>
+            </div>
+            <button onclick="login('student')">Login</button>
+        </div>
+
+        <!-- Faculty Login -->
+        <div class="login-box faculty-login">
+            <h2>Faculty Login</h2>
+            <input type="text" id="faculty-id" placeholder="Enter ID">
+            <div class="password-container">
+                <input type="password" id="faculty-password" placeholder="Enter Password">
+                <span class="toggle-password" onclick="togglePassword('faculty-password')"></span>
+            </div>
+            <button onclick="login('faculty')">Login</button>
+        </div>
+    </div>
+
+    <script>
+        function login(userType) {
+            let id = document.getElementById(userType + "-id").value;
+            let password = document.getElementById(userType + "-password").value;
+        
+            if (id === "" || password === "") {
+                alert("Please enter your ID and Password!");
+                return;
+            }
+        
+            // Hardcoded credentials (Replace with backend authentication)
+            const credentials = {
+                student: [
+                    { id: "22A81A1449", password: "1234" },
+                    { id: "23A81A0465", password: "1234" },
+                    { id: "24A85A0405", password: "1234" },
+                    { id: "23A85A1401", password: "1234" }
+                ],
+                faculty: { id: "admin", password: "1234" }
+            };
+
+            if (userType === "student") {
+
+                let validUser = credentials.student.find(user => 
+                    user.id === id && user.password === password
+                );
+
+                if (validUser) {
+                    localStorage.setItem("studentID", id);
+                    window.location.href = "studentlogin.html";
+                } else {
+                    alert("Invalid Student Credentials!");
+                }
+            
+            } else {
+                if (id === credentials.faculty.id && password === credentials.faculty.password) {
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert("Invalid Faculty Credentials!");
+                }
+            }
+        }
+                
+
+        function togglePassword(inputId) {
+            let inputField = document.getElementById(inputId);
+            inputField.type = inputField.type === "password" ? "text" : "password";
+        }
+        function about() {
+            window.location.href = "About Page1.html";
+        }
+    </script>
+
+</body>
+</html>

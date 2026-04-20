@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DVG Attendance Details</title>
+    <style>
+        body { text-align: center; font-family: Arial, sans-serif; padding: 20px; }
+        .details-box { padding: 20px; border: 1px solid black; display: inline-block; margin-bottom: 20px; }
+        .back-btn { margin-top: 20px; padding: 10px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 5px; }
+        .back-btn:hover { background: #0056b3; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid black; padding: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="details-box">
+        <h2 id="date-heading"></h2>
+        <div class="clock-container">
+            <h3>Current Time: <span id="real-time-clock">--:--</span></h3>
+        </div>
+        <div id="attendance-content">
+            <p>Loading attendance records...</p>
+        </div>
+    </div>
+
+    <button class="back-btn" onclick="goBack()">⬅ Back</button>
+
+    <script>
+    function updateClock() {
+        let now = new Date();
+        let hours = now.getHours();
+        let minutes = now.getMinutes();
+        let formattedTime = `${hours}:${minutes < 10 ? '0' : ''}${minutes}`;
+        document.getElementById("real-time-clock").textContent = formattedTime;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function getQueryParams() {
+        const params = new URLSearchParams(window.location.search);
+        return {
+            year: params.get("year"),
+            month: params.get("month"),
+            date: params.get("date"),
+            box: parseInt(params.get("box"))
+        };
+    }
+
+    const studentList = [
+        { id: "22A81A1449", name: "Gowtham" },
+        { id: "23A85A1401", name: "Varun" },
+        { id: "24A85A0405", name: "Rama Devi" },
+        { id: "23A81A0465", name: "Teja Sri" },
+    ];
+
+    // Period cutoff times (in minutes)
+    const periodCutOffs = {
+        1: 600,  // 10:00 AM
+        2: 655,  // 10:55 AM
+        3: 705,  // 11:45 AM
+        4: 755,  // 12:35 PM
+        5: 865,  // 2:25 PM
+        6: 915,  // 3:15 PM
+        7: 965   // 4:05 PM
+    };
+
+    function fetchAttendanceData(date, month, year, box) {
+        let sheetURL = "https://docs.google.com/spreadsheets/d/1-OFZ6FaeswQp6CgX1hyjXI6p8hjBwjAbNSbRGR2V8Jc/export?format=csv";
+
+        fetch(sheetURL)
+            .then(response => response.text())
+            .then(data => {
+                parseCSVData(data, date, month, year, box);
+            })
+            .catch(error => {
+                document.getElementById("attendance-content").innerHTML = "<p>Error loading data</p>";
+            });
+    }
+
+    function parseCSVData(csvData, date, month, year, box) {
+        let rows = csvData.split("\n").map(row => row.split(","));
+
+        let attendanceRecords = rows.map(row => ({
+            timestamp: row[0]?.trim() || "",
+            studentName: row[1]?.trim() || "",
+            studentID: row[2]?.trim() || "",
+            status: row[3]?.trim() || ""
+        }));
+    
+        let studentStatus = {};
+    
+        // ✅ FIX DATE PROPERLY
+        let monthIndex = new Date(`${month} 1, 2000`).getMonth();
+        let selectedDateObj = new Date(year, monthIndex, date);
+        let selectedDate = selectedDateObj.toDateString();
+        function parseCustomDate(timestamp) {
+            let [datePart, timePart] = timestamp.split(" ");
+            let [year, month, day] = datePart.split("/").map(Number);
+            let [hour, minute, second] = timePart.split(":").map(Number);
+                    
+            return new Date(year, month - 1, day, hour, minute, second);
+        }
+        // ✅ STEP 1: FILTER ONLY SELECTED DATE FIRST
+        let filteredRecords = attendanceRecords.filter(entry => {
+            if (!entry.timestamp) return false;
+            let entryDate = parseCustomDate(entry.timestamp);
+            return entryDate.toDateString() === selectedDate;
+        });
+    
+        // ✅ STEP 2: PROCESS ONLY THAT DAY DATA
+        // STEP 2: GET LOGIN + LOGOUT TIME
+        filteredRecords.forEach(entry => {
+        
+            let entryDate = parseCustomDate(entry.timestamp);
+            let minutes = entryDate.getHours() * 60 + entryDate.getMinutes();
+            let id = entry.studentID;
+        
+            if (!studentStatus[id]) {
+                studentStatus[id] = {
+                    loginTime: null,
+                    logoutTime: null,
+                    periods: {}
+                };
+            }
+        
+            // FIRST LOGIN
+            if (entry.status === "Login" && studentStatus[id].loginTime === null) {
+                studentStatus[id].loginTime = minutes;
+            }
+        
+            // LAST LOGOUT
+            if (entry.status === "Logout") {
+                studentStatus[id].logoutTime = minutes;
+            }
+        });
+    
+        // ✅ STEP 3: ENSURE ALL STUDENTS EXIST
+        studentList.forEach(student => {
+            if (!studentStatus[student.id]) {
+                studentStatus[student.id] = {
+                    loginTime: null,
+                    periods: {}
+                };
+            }
+        });
+    
+        // ✅ STEP 4: APPLY PERIOD LOGIC
+        Object.keys(studentStatus).forEach(id => {
+                
+            let loginTime = studentStatus[id].loginTime;
+            let logoutTime = studentStatus[id].logoutTime;
+                
+            for (let p = 1; p <= 7; p++) {
+            
+                let cutoff = periodCutOffs[p];
+            
+                if (!loginTime) {
+                    studentStatus[id].periods[p] = "Absent";
+                }
+                else if (loginTime > cutoff) {
+                    // Came after cutoff → absent
+                    studentStatus[id].periods[p] = "Absent";
+                }
+                else if (!logoutTime || logoutTime >= cutoff) {
+                    // Stayed beyond cutoff → present
+                    studentStatus[id].periods[p] = "Present";
+                }
+                else {
+                    // Left before cutoff → absent
+                    studentStatus[id].periods[p] = "Absent";
+                }
+            }
+        });
+    
+        displayFullAttendanceSheet(studentStatus, box, date, month, year);
+    }
+
+    function displayFullAttendanceSheet(attendanceData, box, date, month, year) {
+
+        let contentDiv = document.getElementById("attendance-content");
+        document.getElementById("date-heading").textContent =
+            `Attendance for Period ${box}, ${month} ${date}, ${year}`;
+
+        let presentCount = 0;
+        let absentCount = 0;
+
+        let tableHTML = `
+            <h3>Present: <span id="present-count">0</span> | Absent: <span id="absent-count">0</span></h3>
+            <table>
+            <tr>
+                <th>Student Name</th>
+                <th>Student ID</th>
+                <th>Status</th>
+            </tr>
+        `;
+
+        studentList.forEach(student => {
+
+            let status = attendanceData[student.id]?.periods[box] || "Absent";
+
+            if (status === "Present") presentCount++;
+            else absentCount++;
+
+            let color = status === "Present" ? "green" : "red";
+
+            tableHTML += `
+                <tr style="background:${color}; color:white;">
+                    <td>${student.name}</td>
+                    <td>${student.id}</td>
+                    <td>${status === "Present" ? "Present ✅" : "Absent ❌"}</td>
+                </tr>
+            `;
+        });
+
+        tableHTML += "</table>";
+        contentDiv.innerHTML = tableHTML;
+
+        document.getElementById("present-count").textContent = presentCount;
+        document.getElementById("absent-count").textContent = absentCount;
+    }
+
+    function goBack() {
+        let lastPage = localStorage.getItem("lastPage");
+        window.location.href = lastPage || "dashboard.html";
+    }
+
+    function displayDetails() {
+        let { year, month, date, box } = getQueryParams();
+        fetchAttendanceData(date, month, year, box);
+    }
+
+    displayDetails();
+    </script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric Attendance System</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+    <style type="text/css">
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .content-wrapper { 
+            display: flex; 
+            flex: 1; 
+        }
+        .body {
+            background-color: rgb(255, 255, 255);
+            
+           
+        }
+        .navbar {
+           
+            top: 0;
+            left: 0;
+            width: 100%; 
+            height: 60px;
+            background-color: #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box; 
+            border-bottom: 2px solid white;
+            position: fixed;
+        }
+        .navbar a:hover {
+            background-color: rgb(231, 22, 22); 
+        }
+        .navbar-title {
+            font-weight: bold;
+            font-size: 22px;
+            color: rgb(253, 253, 253);
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            margin-right: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: rgb(34, 33, 33);
+            border-radius: 5px;
+            background-color: rgb(238, 231, 231); 
+            padding: 10px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .nav-links a:hover {
+            background-color: #32CD32; 
+            color: rgb(255, 255, 255);
+            border-radius: 5px;
+            transform: scale(1.15); 
+            cursor: pointer; 
+        }
+        .nav-links1 {
+            display: flex;
+            gap: 20px;
+            margin-right: 20px;
+        }
+        .nav-links1 a {
+            text-decoration: none;
+            color: rgb(34, 33, 33);
+            border-radius: 5px;
+            background-color:rgb(238, 231, 231); 
+            padding: 10px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .nav-links1 a:hover {
+            background-color: rgb(224, 65, 65); 
+            color: rgb(255, 255, 255);
+            border-radius: 5px;
+            cursor: pointer; 
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        .left-column {
+            width: 250px;
+            height:100vh; /* Adjusting height after navbar */
+            background-color: #222;
+            padding-top: 50px;
+         
+            
+        }
+          .year-selector { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            margin-bottom: 20px; 
+            padding-top: 30px;
+            padding-left: 20px;
+            color: white;
+            
+        }
+          .year-selector button { 
+            padding: 5px 15px; 
+            font-size: 18px; 
+            cursor: pointer; 
+        }
+          .year-box { 
+            padding: 10px 20px; 
+            font-size: 18px; 
+            font-weight: bold; 
+            border: 1px solid rgb(240, 236, 236); 
+            text-align: center; 
+            width: 80px; 
+        }
+  
+          .month-selector { 
+            display:-webkit-flex; 
+            flex-wrap:wrap; 
+            justify-content:center; 
+            gap: 7px; 
+            padding-top: 20px;
+            margin-bottom: 20px; 
+            color: white;
+        }
+          .month { 
+            padding: 8px 12px; 
+            border: 1px solid rgb(255, 255, 255); 
+            cursor: pointer; 
+        }
+          .month.active { 
+            background-color: #32CD32; 
+            color: white; 
+            font-weight: bold; 
+        }
+  
+          .date-box { 
+            padding-top: 20px;
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 5px; 
+            align-content: center;
+            max-width: 300px; 
+            color: white;
+        }
+          .date { 
+            padding: 5px; 
+            width: 30px; 
+            text-align: center; 
+            border: 1px solid rgb(255, 255, 255); 
+            cursor: pointer; 
+        }
+          .date.active { 
+            background-color: #007bff; 
+            color: white; 
+            font-weight: bold; 
+        }
+         .right-content {
+            flex: 1;
+            padding: 20px;
+            background: white;
+            border-left: 2px solid #ccc;
+            padding-top: 20px;
+            padding-top: 80px;
+            border-right: 2px solid #ccc;
+        }
+        .box-container { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px; 
+            margin-top: 20px; 
+           
+        }
+        .box { 
+            padding: 50px; 
+            border: 1px solid black; 
+            text-align: left; 
+            cursor: pointer;
+            background: #f0f0f0; 
+        }
+        .box:hover { 
+            background: #dcdcdc; 
+            border-radius: 5px;
+            transform: scale(1.05); 
+        }
+
+    </style>
+</head>
+<body class="body">
+    <div class="navbar">
+        <div class="navbar-title"> Dashboard</div>
+        <div class="nav-links">
+            <a class="nav_block"><strong>Home</strong></a>
+            <a class="nav_block" onclick="about()"><strong>About</strong></a>
+            <div class="nav-links1" ><a onclick="logout()"><strong>Logout</strong></a></div>  
+        </div>
+    </div>
+    <div class="content-wrapper">
+        <!-- Left Sidebar -->
+        <div class="left-column">
+            <!-- Year Selector -->
+            <div class="year-selector">
+                <button onclick="changeYear(-1)">◀</button>
+                <div class="year-box" id="year-display">2025</div>
+                <button onclick="changeYear(1)">▶</button>
+            </div>
+
+            <!-- Month Selector -->
+            <div class="month-selector" id="months-container"></div>
+
+            <!-- Date Selector -->
+            <div class="date-box" id="dates-container"></div>
+        </div>
+
+        <!-- Right Content Area (Dynamic) -->
+        <div class="right-content" id="content-area">
+            <h1>Welcome</h1>
+            <p>Select a year, month, and date to view Attendance.</p>
+        </div>
+    </div>
+
+    <script>
+        let currentYear = 2025;
+        let currentMonth = 0;
+        let currentDate = null;
+
+        const months = ["January", "February", "March", "April", "May", "June",
+                        "July", "August", "September", "October", "November", "December"];
+
+        const monthContainer = document.getElementById("months-container");
+        const dateContainer = document.getElementById("dates-container");
+        const yearDisplay = document.getElementById("year-display");
+        const contentArea = document.getElementById("content-area");
+
+        function changeYear(step) {
+            currentYear += step;
+            yearDisplay.textContent = currentYear;
+            updateDates();
+        }
+
+        function createMonths() {
+            monthContainer.innerHTML = "";
+            months.forEach((month, index) => {
+                let div = document.createElement("div");
+                div.classList.add("month");
+                div.textContent = month;
+                div.onclick = () => selectMonth(index);
+                if (index === currentMonth) div.classList.add("active");
+                monthContainer.appendChild(div);
+            });
+        }
+
+        function selectMonth(index) {
+            currentMonth = index;
+            currentDate = null;
+            updateMonths();
+            updateDates();
+        }
+
+        function updateMonths() {
+            document.querySelectorAll(".month").forEach((el, i) => {
+                el.classList.toggle("active", i === currentMonth);
+            });
+        }
+
+        function updateDates() {
+            dateContainer.innerHTML = "";
+            let daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            for (let i = 1; i <= daysInMonth; i++) {
+                let div = document.createElement("div");
+                div.classList.add("date");
+                div.textContent = i;
+                div.onclick = () => selectDate(i);
+                dateContainer.appendChild(div);
+            }
+        }
+
+        function selectDate(day) {
+            currentDate = day;
+            document.querySelectorAll(".date").forEach((el) => {
+                el.classList.toggle("active", parseInt(el.textContent) === currentDate);
+            });
+        
+            let dateKey = `${currentYear}-${months[currentMonth]}-${currentDate}`;
+        
+            function updatePeriodBoxes() {
+                contentArea.innerHTML = `
+                    <h2>Attendance for ${months[currentMonth]} ${currentDate}, ${currentYear}</h2>
+                    <div class="box-container">
+                        ${Array.from({ length: 7 }, (_, i) => {
+                            let periodKey = `attendance_${currentYear}_${months[currentMonth]}_${currentDate}_box${i + 1}`;
+                            let periodData = JSON.parse(localStorage.getItem(periodKey)) || { present: 0, absent: 0 };
+        
+                            return `
+                                <div class="box" id="box${i + 1}" onclick="goToDetailsPage(${i + 1})">
+                                    <strong>Period ${i + 1}</strong> <br>
+                                    Present: ${periodData.present} <br>
+                                    Absent: ${periodData.absent}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+        
+            updatePeriodBoxes();
+            window.addEventListener("storage", updatePeriodBoxes);
+        }
+        
+        
+        
+        function goToDetailsPage(boxNumber) {
+            let selectedMonth = months[currentMonth];
+            let lastPageURL = `dashboard.html?year=${currentYear}&month=${selectedMonth}&date=${currentDate}`;
+        
+            localStorage.setItem("lastPage", lastPageURL); 
+            localStorage.setItem("backNavigation", "true"); 
+        
+            window.location.href = `details.html?year=${currentYear}&month=${selectedMonth}&date=${currentDate}&box=${boxNumber}`;
+        }
+        
+        window.onload = function() {
+            let backUsed = localStorage.getItem("backNavigation");
+        
+            if (backUsed === "true") { 
+                let params = new URLSearchParams(window.location.search);
+                let savedYear = params.get("year") || 2025;
+                let savedMonth = params.get("month") || "March";
+                let savedDate = params.get("date") || 1;
+        
+                currentYear = parseInt(savedYear);
+                currentMonth = months.indexOf(savedMonth);
+                currentDate = parseInt(savedDate);
+        
+                yearDisplay.textContent = currentYear;
+                updateMonths();
+                updateDates();
+                selectDate(currentDate);
+        
+                localStorage.removeItem("backNavigation"); 
+            }
+        };
+
+        createMonths();
+        updateDates();
+        function logout() {
+            window.location.href = "login page.html"; // Redirect to login page
+        }
+        function about() {
+            window.location.href = "About Page.html";
+        }
+    </script>
+</body>
+</html>

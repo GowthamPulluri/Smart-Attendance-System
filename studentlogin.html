@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric Attendance System</title>
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" integrity="sha384-JcKb8q3iqJ61gNV9KGb8thSsNjpSL0n8PARn9HuZOnIxN0hoP+VmmDGMN5t9UJ0Z" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js" integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN" crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV" crossorigin="anonymous"></script>
+    <style type="text/css">
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .content-wrapper { 
+            display: flex; 
+            flex: 1; 
+        }
+        .body {
+            background-color: rgb(255, 255, 255);
+            
+           
+        }
+        .navbar {
+           
+            top: 0;
+            left: 0;
+            width: 100%; 
+            height: 60px;
+            background-color: #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box; 
+            border-bottom: 2px solid white;
+            position: fixed;
+        }
+        .navbar a:hover {
+            background-color: rgb(231, 22, 22); 
+        }
+        .navbar-title {
+            font-weight: bold;
+            font-size: 22px;
+            color: rgb(253, 253, 253);
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            margin-right: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: rgb(34, 33, 33);
+            border-radius: 5px;
+            background-color: rgb(238, 231, 231); 
+            padding: 10px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .nav-links a:hover {
+            background-color: #32CD32; 
+            color: rgb(255, 255, 255);
+            border-radius: 5px;
+            transform: scale(1.15); 
+            cursor: pointer; 
+        }
+        .nav-links1 {
+            display: flex;
+            gap: 20px;
+            margin-right: 20px;
+        }
+        .nav-links1 a {
+            text-decoration: none;
+            color: rgb(34, 33, 33);
+            border-radius: 5px;
+            background-color:rgb(238, 231, 231); 
+            padding: 10px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .nav-links1 a:hover {
+            background-color: rgb(224, 65, 65); 
+            color: rgb(255, 255, 255);
+            border-radius: 5px;
+            cursor: pointer; 
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        .left-column {
+            width: 250px;
+            height:100vh; /* Adjusting height after navbar */
+            background-color: #222;
+            padding-top: 50px;
+         
+            
+        }
+          .year-selector { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            margin-bottom: 20px; 
+            padding-top: 30px;
+            padding-left: 20px;
+            color: white;
+            
+        }
+          .year-selector button { 
+            padding: 5px 15px; 
+            font-size: 18px; 
+            cursor: pointer; 
+        }
+          .year-box { 
+            padding: 10px 20px; 
+            font-size: 18px; 
+            font-weight: bold; 
+            border: 1px solid rgb(240, 236, 236); 
+            text-align: center; 
+            width: 80px; 
+        }
+  
+          .month-selector { 
+            display:-webkit-flex; 
+            flex-wrap:wrap; 
+            justify-content:center; 
+            gap: 7px; 
+            padding-top: 20px;
+            margin-bottom: 20px; 
+            color: white;
+        }
+          .month { 
+            padding: 8px 12px; 
+            border: 1px solid rgb(255, 255, 255); 
+            cursor: pointer; 
+        }
+          .month.active { 
+            background-color: #32CD32; 
+            color: white; 
+            font-weight: bold; 
+        }
+  
+          .date-box { 
+            padding-top: 20px;
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 5px; 
+            align-content: center;
+            max-width: 300px; 
+            color: white;
+        }
+          .date { 
+            padding: 5px; 
+            width: 30px; 
+            text-align: center; 
+            border: 1px solid rgb(255, 255, 255); 
+            cursor: pointer; 
+        }
+          .date.active { 
+            background-color: #007bff; 
+            color: white; 
+            font-weight: bold; 
+        }
+         .right-content {
+            flex: 1;
+            padding: 20px;
+            background: white;
+            border-left: 2px solid #ccc;
+            padding-top: 20px;
+            padding-top: 80px;
+            border-right: 2px solid #ccc;
+        }
+        .box-container { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 10px; 
+            margin-top: 20px; 
+           
+        }
+        .box { 
+            padding: 50px; 
+            border: 1px solid black; 
+            text-align: left; 
+            cursor: pointer;
+            background: #f0f0f0; 
+        }
+        .box:hover { 
+            background: #dcdcdc; 
+            border-radius: 5px;
+            transform: scale(1.05); 
+        }
+
+    </style>
+</head>
+<body class="body">
+    <div class="navbar">
+        <div class="navbar-title"> Dashboard</div>
+        <div id="student-id-display" style="color: white; margin-right: 20px;"></div> 
+        <div class="nav-links">
+            <a class="nav_block"><strong>Home</strong></a>
+            <a class="nav_block" onclick="about()"><strong>About</strong></a>
+            <div class="nav-links1" ><a onclick="logout()"><strong>Logout</strong></a></div>  
+        </div>
+    </div>
+    <div class="content-wrapper">
+        <!-- Left Sidebar -->
+        <div class="left-column">
+            <!-- Year Selector -->
+            <div class="year-selector">
+                <button onclick="changeYear(-1)">◀</button>
+                <div class="year-box" id="year-display">2026</div>
+                <button onclick="changeYear(1)">▶</button>
+            </div>
+
+            <!-- Month Selector -->
+            <div class="month-selector" id="months-container"></div>
+
+            <!-- Date Selector -->
+            <div class="date-box" id="dates-container"></div>
+        </div>
+
+        <!-- Right Content Area (Dynamic) -->
+        <div class="right-content" id="content-area">
+            <h1>Welcome</h1>
+            <p>Select a year, month, and date to view your Attendance.</p>
+        </div>
+    </div>
+    <script>
+    let today = new Date();
+    let currentYear = today.getFullYear();
+    let currentMonth = today.getMonth();
+    let currentDate = today.getDate();
+
+    const months = ["January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"];
+
+    const monthContainer = document.getElementById("months-container");
+    const dateContainer = document.getElementById("dates-container");
+    const yearDisplay = document.getElementById("year-display");
+    const contentArea = document.getElementById("content-area");
+
+    // Period cutoff times (in minutes)
+    const periodCutOffs = {
+        1: 600,
+        2: 655,
+        3: 705,
+        4: 755,
+        5: 865,
+        6: 915,
+        7: 965
+    };
+
+    // -------------------- UI FUNCTIONS --------------------
+    function changeYear(step) {
+        currentYear += step;
+        yearDisplay.textContent = currentYear;
+        updateDates();
+    }
+
+    function createMonths() {
+        monthContainer.innerHTML = "";
+        months.forEach((month, index) => {
+            let div = document.createElement("div");
+            div.classList.add("month");
+            div.textContent = month;
+            div.onclick = () => selectMonth(index);
+            if (index === currentMonth) div.classList.add("active");
+            monthContainer.appendChild(div);
+        });
+    }
+
+    function selectMonth(index) {
+        currentMonth = index;
+        currentDate = null;
+        updateMonths();
+        updateDates();
+    }
+
+    function updateMonths() {
+        document.querySelectorAll(".month").forEach((el, i) => {
+            el.classList.toggle("active", i === currentMonth);
+        });
+    }
+
+    function updateDates() {
+        dateContainer.innerHTML = "";
+        let daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+        for (let i = 1; i <= daysInMonth; i++) {
+            let div = document.createElement("div");
+            div.classList.add("date");
+            div.textContent = i;
+            div.onclick = () => selectDate(i);
+            if (i === currentDate) div.classList.add("active");
+            dateContainer.appendChild(div);
+        }
+    }
+
+    function selectDate(day) {
+        currentDate = day;
+
+        document.querySelectorAll(".date").forEach((el) => {
+            el.classList.toggle("active", parseInt(el.textContent) === currentDate);
+        });
+
+        let formattedDate = `${currentYear}/${String(currentMonth + 1).padStart(2, '0')}/${String(currentDate).padStart(2, '0')}`;
+
+        fetchAttendance(formattedDate, studentID);
+
+        document.getElementById("student-id-display").textContent = "Student ID: " + studentID;
+    }
+
+    // -------------------- AUTH --------------------
+    let studentID = localStorage.getItem("studentID");
+
+    if (!studentID || studentID.trim() === "") {
+        contentArea.innerHTML = `<h2>❌ No Student Logged In</h2>`;
+    }
+
+    // -------------------- FETCH DATA --------------------
+    function fetchAttendance(date, studentID) {
+
+        let sheetURL = "https://docs.google.com/spreadsheets/d/1-OFZ6FaeswQp6CgX1hyjXI6p8hjBwjAbNSbRGR2V8Jc/export?format=csv";
+
+        fetch(sheetURL)
+            .then(response => response.text())
+            .then(data => {
+                parseCSVData(data, date, studentID);
+            })
+            .catch(error => {
+                contentArea.innerHTML = `<h2>❌ Unable to Load Attendance</h2>`;
+            });
+    }
+
+    // -------------------- PARSE CSV --------------------
+    function parseCSVData(csvData, date, studentID) {
+
+        let rows = csvData.split("\n").map(row => row.split(","));
+
+        let attendanceRecords = rows.slice(1).map(row => ({
+            timestamp: row[0]?.trim() || "",
+            studentID: row[2]?.trim() || "",
+            status: row[3]?.trim() || ""
+        }));
+
+        // ✅ SAFE DATE FILTER
+        let filteredRecords = attendanceRecords.filter(record => {
+            if (record.studentID !== studentID) return false;
+
+            let recordDate = record.timestamp.split(" ")[0];
+            return recordDate === date;
+        });
+
+        console.log("Filtered Records:", filteredRecords);
+
+        processAttendance(filteredRecords, date, studentID);
+    }
+
+    // -------------------- PROCESS ATTENDANCE --------------------
+    function processAttendance(records, date, studentID) {
+
+        let loginTime = null;
+        let logoutTime = null;
+
+        // STEP 1: Get FIRST login & LAST logout
+        records.forEach(entry => {
+
+            let time = entry.timestamp.split(" ")[1];
+            let [h, m] = time.split(":").map(Number);
+            let minutes = h * 60 + m;
+
+            if (entry.status === "Login" && loginTime === null) {
+                loginTime = minutes;
+            }
+
+            if (entry.status === "Logout") {
+                logoutTime = minutes;
+            }
+        });
+
+        let attendance = {};
+
+        // STEP 2: Apply your FINAL logic
+        for (let p = 1; p <= 7; p++) {
+
+            let cutoff = periodCutOffs[p];
+
+            if (!loginTime) {
+                attendance[p] = "Absent";
+            }
+            else if (loginTime > cutoff) {
+                attendance[p] = "Absent";
+            }
+            else if (!logoutTime || logoutTime >= cutoff) {
+                attendance[p] = "Present";
+            }
+            else {
+                attendance[p] = "Absent";
+            }
+        }
+
+        console.log("Login:", loginTime);
+        console.log("Logout:", logoutTime);
+        console.log("Final Attendance:", attendance);
+
+        displayAttendance(attendance, date, studentID);
+    }
+
+    // -------------------- DISPLAY --------------------
+    function displayAttendance(attendance, date, studentID) {
+
+        let tableHTML = `
+            <h2>Attendance for ${date}</h2>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>ID</th>
+                        <th>P1</th>
+                        <th>P2</th>
+                        <th>P3</th>
+                        <th>P4</th>
+                        <th>P5</th>
+                        <th>P6</th>
+                        <th>P7</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>${date}</td>
+                        <td>${studentID}</td>
+                        <td>${attendance[1]}</td>
+                        <td>${attendance[2]}</td>
+                        <td>${attendance[3]}</td>
+                        <td>${attendance[4]}</td>
+                        <td>${attendance[5]}</td>
+                        <td>${attendance[6]}</td>
+                        <td>${attendance[7]}</td>
+                    </tr>
+                </tbody>
+            </table>
+        `;
+
+        contentArea.innerHTML = tableHTML;
+    }
+
+    // -------------------- INIT --------------------
+    createMonths();
+    updateDates();
+    selectDate(currentDate);
+
+    // -------------------- NAV --------------------
+    function logout() {
+        localStorage.removeItem("studentID");
+        window.location.href = "login page.html";
+    }
+
+    function about() {
+        window.location.href = "About Page2.html";
+    }
+    </script>
+ 
+</body>
+</html>
